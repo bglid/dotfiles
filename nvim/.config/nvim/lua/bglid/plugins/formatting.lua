@@ -36,6 +36,9 @@ return {
 				rust = { "rustfmt" },
 				ocaml = { "ocamlformat" },
 				menhir = {},
+				cmake = { "cmake_format" },
+				nix = { "nixfmt" },
+				go = { "goimports", "gofumpt" },
 			},
 			formatters = {
 				ocamlformat = {
@@ -70,10 +73,22 @@ return {
 				-- makefile = {
 				-- 	"checkmake",
 				-- },
+				cmake = { "cmake_lint" },
+				nix = { "statix" },
 			}
 			-- vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 			vim.api.nvim_create_autocmd({ "BufWritePost" }, {
-				pattern = { "*.py", "*.c", "*.cc", "*.cpp", "*.h", "*.sh" },
+				pattern = {
+					"*.py",
+					"*.c",
+					"*.cc",
+					"*.cpp",
+					"*.h",
+					"*.sh",
+					"CMakeLists.txt",
+					"*.cmake",
+					"*.nix",
+				},
 				callback = function()
 					require("lint").try_lint()
 				end,

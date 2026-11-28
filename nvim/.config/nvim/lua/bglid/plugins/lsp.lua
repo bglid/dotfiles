@@ -48,6 +48,11 @@ return {
 			}
 		end,
 	},
+	-- lisp
+	{
+		"Olical/conjure",
+		ft = { "lisp" },
+	},
 
 	-- Cargo.toml UX (versions, features, upgrade hints)
 	{
@@ -73,7 +78,7 @@ return {
 		"neovim/nvim-lspconfig",
 		dependencies = {
 			-- Automatically install LSPs and related tools to stdpath for Neovim
-			{ "williamboman/mason.nvim", config = true }, -- NOTE: Must be loaded before dependants
+			{ "williamboman/mason.nvim", config = true, opts = { PATH = "append" } }, -- NOTE: Must be loaded before dependants
 			"williamboman/mason-lspconfig.nvim",
 			"WhoIsSethDaniel/mason-tool-installer.nvim",
 
@@ -213,6 +218,31 @@ return {
 						},
 					},
 				},
+				-- CMake
+				neocmake = {},
+				-- Nix
+				nil_ls = {},
+				-- Go
+				gopls = {
+					settings = {
+						gopls = {
+							hints = {
+								assignVariableTypes = true,
+								parameterNames = true,
+								compositeLiteralFields = true,
+								compositeLiteralTypes = true,
+							},
+						},
+					},
+				},
+				-- zig
+				zls = {},
+				-- elixir
+				elixirls = {},
+				-- haskell
+				hls = {},
+				-- prolog
+				prolog_ls = {},
 			}
 
 			-- Ensure the servers and tools above are installed
@@ -227,20 +257,22 @@ return {
 				"codelldb", --cpp, c, and Rust debugger
 				"checkmake", --Makefile linter
 				"cmakelang", -- cmake linter and formatter
-				"cmakelint",
 				"rust-analyzer",
 				"bash-language-server",
 				"bashls",
 			})
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
+			for server_name, server in pairs(servers) do
+				server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
+
+				vim.lsp.config(server_name, server)
+				vim.lsp.enable(server_name)
+			end
+
 			require("mason-lspconfig").setup({
-				handlers = {
-					function(server_name)
-						local server = servers[server_name] or {}
-						server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-						require("lspconfig")[server_name].setup(server)
-					end,
+				automatic_enable = {
+					exclude = { "rust_analyzer" },
 				},
 			})
 		end,
